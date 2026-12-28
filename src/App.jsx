@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { HashRouter } from 'react-router-dom';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
 import AppRoutes from './routes/AppRoutes';
@@ -21,14 +21,14 @@ export default function App() {
   }
 
   return (
-    <BrowserRouter>
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <HashRouter>
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#f9fafb' }}>
         <Navbar user={user} onLogout={handleLogout} />
         <main style={{ flex: 1 }}>
           <AppRoutes user={user} onAuth={setUser} />
         </main>
         <Footer />
       </div>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
