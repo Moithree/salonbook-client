@@ -1,21 +1,28 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "https://salonbook-server-pnsm.onrender.com";
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
-export async function apiRequest(endpoint, options = {}) {
-  const token = localStorage.getItem("token");
+export function getToken() {
+  return localStorage.getItem('salonbook_token') || '';
+}
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {}),
-    },
-    ...options,
+export function setToken(token) {
+  if (token) localStorage.setItem('salonbook_token', token);
+  else localStorage.removeItem('salonbook_token');
+}
+
+export async function apiRequest(path, { method = 'GET', body, token } = {}) {
+  const authToken = token ?? getToken();
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
 
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.message || `Request failed (${response.status})`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Request failed (${res.status})`);
   }
   return data;
 }
